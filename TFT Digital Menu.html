@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TFT Menu</title>
+<style>
+:root{--bg:#fcebdb;--ink:#6b1b20;--card:#fff6ec;--line:#d9b9a6;--acc:#6b1b20;--onacc:#fcebdb;--mut:#8a5a55;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a0c0e;--ink:#fcebdb;--card:#3d1417;--line:#5e2a2d;--acc:#fcebdb;--onacc:#6b1b20;--mut:#cfa99a}}
+:root[data-theme="dark"]{--bg:#2a0c0e;--ink:#fcebdb;--card:#3d1417;--line:#5e2a2d;--acc:#fcebdb;--onacc:#6b1b20;--mut:#cfa99a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",system-ui,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding:12px 14px 8px;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.top{display:flex;align-items:center;gap:12px;max-width:900px;margin:0 auto}
+.logo{font:900 28px/1 Impact,"Arial Black",sans-serif;background:var(--acc);color:var(--onacc);padding:6px 12px;border-radius:12px;letter-spacing:1px}
+.top p{margin:0;font-size:12px;color:var(--mut)}
+input{flex:1;min-width:0;padding:10px 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px}
+nav{display:flex;gap:6px;overflow-x:auto;max-width:900px;margin:8px auto 0;padding-bottom:4px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:16px;font-size:13px;cursor:pointer}
+nav button:hover{background:var(--acc);color:var(--onacc)}
+main{max-width:900px;margin:0 auto;padding:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:14px;scroll-margin-top:130px}
+h2{margin:0 0 2px;font:900 26px/1.1 Impact,"Arial Black",sans-serif;letter-spacing:.5px;font-weight:400}
+.note{font-size:12px;color:var(--mut);margin:2px 0 8px}
+.sz{display:flex;justify-content:flex-end;gap:6px;font-size:11px;color:var(--mut);margin-bottom:2px}
+.sz span,.p span{min-width:46px;text-align:right}
+.it{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-top:1px dashed var(--line)}
+.it:first-of-type{border-top:0}
+.n{font-weight:700;font-size:15px}
+.p{display:flex;gap:6px;font-weight:700;white-space:nowrap}
+.hot{margin-left:4px}
+.tag{display:inline-block;background:var(--acc);color:var(--onacc);border-radius:10px;padding:2px 10px;font-size:12px;margin-top:6px}
+#none{display:none;text-align:center;color:var(--mut);padding:30px}
+footer{text-align:center;padding:20px;font-size:12px;color:var(--mut);letter-spacing:2px}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="logo">TFT</div><input id="q" type="search" placeholder="Search the menu…" aria-label="Search menu"></div>
+ <nav id="nav"></nav>
+</header>
+<main id="m"></main>
+<div id="none">No items found.</div>
+<footer>MORE FOOD · MORE FUN<br>🌶 = Spicy</footer>
+<script>
+// Format: "## Title|price labels|note" then "Name|price(s)" ; trailing * = spicy
+const D=`## Pizza|S 8″,M 10″,L 12″
+Classic Margherita|149/259/379
+OTC Crush|209/379/499
+Mushroom Melt|219/399/519
+Spicy Gold*|219/399/519
+Farm House|239/479/599
+Tandoori / Makhani Paneer|279/509/659
+Red Hot Mex*|279/509/659
+Super Veggies|279/509/659
+6X Cheese|349/549/699
+Margherita 2.0 (Cheese Burst)|219/399/509
+Italian Affair (Cheese Burst)|349/499/659
+Punjabi Culture* (Cheese Burst)|369/549/699
+## Upgrade Your Pizza|S,M,L
+Pan Upgrade|20/40/60
+Extra Cheese|40/60/80
+Supreme Americano Cheese Burst|80/100/120
+## Garlic Bread
+Classic Cheese Garlic Bread|95
+Supreme Garlic Bread|109
+Stuffed Garlic Bread|139
+Makhani Stuffed Garlic Bread|159
+Paneer Tikka Stuffed Garlic Bread|199
+## Burgers||Add a melted cheese slice for ₹25
+Bombay Street Burger|75
+Classic Veg Burger*|80
+Chatapata Spicy Burger*|99
+Afghani Melt Burger|119
+Paneer Malai Burger|129
+Makhani Paneer Burger|149
+Maharani Burger|179
+Maharaja Burger*|209
+## Fries & Sides
+Classic Salted Fries|99
+Peri-Peri Fries*|109
+Tandoori Fries|109
+Lemon Masala Fries|119
+Loaded Fries|159
+Vada Pav|59
+## Burger Pizza
+Delicious Paneer|109
+Whooper|109
+## Sandwich
+Veg Cheese Grilled Sandwich|119
+Peri Peri Sandwich*|139
+Tandoori Paneer Sandwich|149
+3 in 1 Sandwich|179
+## Dosa & Idli||Extra Idli ₹25
+Plain Dosa|130
+Masala Dosa|149
+Paneer Dosa|179
+Cheesy Dosa|179
+Plain Idli (2 pcs)|99
+## Pasta
+Creamy Alfredo|189
+Punjabi Tadka Pasta*|199
+Makhani Twist|229
+Arrabbiata*|159
+Aglio e Olio|169
+## Chaap Junction
+Afghani Chaap|299
+Tandoori Chaap*|299
+Malai Chaap|299
+Masala Chaap*|279
+## Wraps
+Spicy Paneer Wrap*|149
+Garden Fresh Wrap|119
+## Pav Bhaji
+Pav Bhaji (Oil)|139
+Pav Bhaji (Butter)|159
+Extra Pav|25
+## Rice Bowl
+Fried Rice|169
+Manchurian Rice Bowl*|179
+Spicy Gravy Rice Bowl*|189
+## Chinese
+Veg Manchurian (Dry / Gravy)|149/159
+Schezwan Noodles|159
+China Noodles|159
+Honey Chilli Potato|149
+Crispy Mushroom|199
+Sizzling Paneer|199
+## Momos
+Classic Steamed Veg Momos|90
+Fried Veg Momos|120
+Cheese Gravy Momos|149
+Makani Momos|159
+Punjabi Momos*|169
+## Maggie
+Veggie Maggie|109
+Cheesy Maggie|149
+TFT Special Maggie|169
+## Soup
+Tomato Soup|119
+Manchow Soup|149
+## Dessert
+Choco Lava|99
+Chocolate Brownie|109
+Brownie with Icecream|119
+Sizzling Brownie|149
+Chocolava (4X)|349
+## Cold Coffee
+Classic Cold Coffee|109
+Chocolate Cold Coffee|119
+Arabic Cold Coffee|119
+Mocha Cold Coffee|129
+Belgian Chocolate Cold Coffee|129
+Hazelnut Cold Coffee|149
+## Hot Beverages
+Chai|39
+Black Coffee|49
+Café Latte|69
+## Shakes
+Strawberry Shake|119
+Oreo Shake|129
+KitKat Shake|129
+Chocolate Shake|129
+Butterscotch Shake|129
+Black Currant Shake|129
+Blueberry Shake|139
+Hazelnut Shake|139
+Kunafa Shake|159
+Chocolate Overload Shake|159
+## Mocktail
+Virgin Mojito|105
+Sparkling Lime|105
+Bubble Gum|120
+Water Melon|120
+Sunrise Bliss|120
+Oceanic Blue Lagoon|135
+Spicy Green Mango|145
+Peach|145
+Chilli Guava|145
+## Ice Cream||Price per scoop
+Vanilla|110
+Chocolate|110
+American Nuts|110
+## Combo
+Delicious Burger|119
+Chatapata Spicy Burger + Cold Coffee|159
+Classic Burger + Peri Peri Fries + Cold Coffee|249
+6x Cheesy Pizza (M) + 2 Chatapata Spicy Burger + 2 Hazelnut Shake|899`;
+const S=[];
+D.split("\n").forEach(l=>{
+ if(l.startsWith("## ")){const[t,lb,nt]=l.slice(3).split("|");S.push({t,lb:lb?lb.split(","):null,nt,i:[]});}
+ else{const[n,p]=l.split("|");const h=n.includes("*");S.push&&S[S.length-1].i.push({n:n.replace("*",""),p:p.split("/"),h});}
+});
+const m=document.getElementById("m"),nav=document.getElementById("nav");
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+S.forEach((s,k)=>{
+ const el=document.createElement("section");el.id="s"+k;
+ let h=`<h2>${esc(s.t)}</h2>`+(s.nt?`<div class="note">${esc(s.nt)}</div>`:"");
+ if(s.lb)h+=`<div class="sz">${s.lb.map(x=>`<span>${x}</span>`).join("")}</div>`;
+ h+=s.i.map(x=>`<div class="it" data-k="${esc(x.n.toLowerCase())}"><div class="n">${esc(x.n)}${x.h?'<span class="hot">🌶</span>':""}</div><div class="p">${x.p.map(v=>`<span>₹${v}</span>`).join("")}</div></div>`).join("");
+ el.innerHTML=h;m.appendChild(el);
+ const b=document.createElement("button");b.textContent=s.t;
+ b.onclick=()=>el.scrollIntoView({behavior:"smooth"});nav.appendChild(b);
+});
+document.getElementById("q").addEventListener("input",e=>{
+ const q=e.target.value.trim().toLowerCase();let any=false;
+ m.querySelectorAll("section").forEach(sec=>{
+  let v=0;const st=sec.querySelector("h2").textContent.toLowerCase().includes(q);
+  sec.querySelectorAll(".it").forEach(it=>{const ok=!q||st||it.dataset.k.includes(q);it.style.display=ok?"":"none";if(ok)v++;});
+  sec.style.display=v?"":"none";if(v)any=true;
+ });
+ document.getElementById("none").style.display=any?"none":"block";
+});
+</script>
+</body>
+</html>
